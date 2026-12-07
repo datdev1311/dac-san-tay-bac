@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LogOut, Loader2, Package, Image as ImageIcon, Phone, MessageSquare, ExternalLink } from 'lucide-react';
+import { LogOut, Package, Image as ImageIcon, Phone, MessageSquare, ExternalLink } from 'lucide-react';
 import type { Banner, ContactInfo, Product, Review } from '@/lib/supabase';
 import ProductEditor from './admin/ProductEditor';
 import BannerEditor from './admin/BannerEditor';
@@ -25,7 +25,6 @@ const tabs: { key: Tab; label: string; icon: typeof Package }[] = [
 
 export default function AdminDashboard({ products, banners, reviews, contact, onChange }: Props) {
   const [tab, setTab] = useState<Tab>('products');
-  const [saving, setSaving] = useState(false);
 
   const logout = () => {
     sessionStorage.removeItem('admin_auth');
@@ -73,11 +72,6 @@ export default function AdminDashboard({ products, banners, reviews, contact, on
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-8">
-        {saving && (
-          <div className="mb-4 flex items-center gap-2 text-sm text-stone-500">
-            <Loader2 className="h-4 w-4 animate-spin" /> Đang tải dữ liệu...
-          </div>
-        )}
         {tab === 'products' && <ProductEditor products={products} onChange={onChange} />}
         {tab === 'banners' && <BannerEditor banners={banners} onChange={onChange} />}
         {tab === 'contact' && <ContactEditor contact={contact} onChange={onChange} />}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { supabase, fetchSiteData, type Banner, type ContactInfo, type Product, type Review } from '@/lib/supabase';
 import Home from '@/pages/Home';
 import AdminLogin from '@/pages/AdminLogin';
@@ -16,7 +16,7 @@ function useSiteData() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const load = async () => {
+  const load = useCallback(async () => {
     try {
       const result = await fetchSiteData();
       setData(result);
@@ -26,7 +26,7 @@ function useSiteData() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   return { data, loading, error, reload: load };
 }
@@ -34,36 +34,36 @@ function useSiteData() {
 function App() {
   const isAdminRoute = window.location.pathname === '/admin';
   const [loggedIn, setLoggedIn] = useState(sessionStorage.getItem('admin_auth') === '1');
-  const site = useSiteData();
+  const { data, loading, error, reload } = useSiteData();
 
   useEffect(() => {
-    if (isAdminRoute || loggedIn) site.reload();
-  }, [isAdminRoute, loggedIn]);
+    if (!isAdminRoute || loggedIn) reload();
+  }, [isAdminRoute, loggedIn, reload]);
 
   useEffect(() => {
     const channel = supabase
       .channel('site-data')
-      .on('postgres_changes', { event: '*', schema: 'public' }, () => site.reload())
+      .on('postgres_changes', { event: '*', schema: 'public' }, () => reload())
       .subscribe();
     return () => {
       supabase.removeChannel(channel);
     };
-  }, []);
+  }, [reload]);
 
   if (isAdminRoute) {
     if (!loggedIn) return <AdminLogin onSuccess={() => setLoggedIn(true)} />;
     return (
       <AdminDashboard
-        products={site.data.products}
-        banners={site.data.banners}
-        reviews={site.data.reviews}
-        contact={site.data.contact}
-        onChange={site.reload}
+        products={data.products}
+        banners={data.banners}
+        reviews={data.reviews}
+        contact={data.contact}
+        onChange={reload}
       />
     );
   }
 
-  if (site.loading) {
+  if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-stone-50">
         <div className="h-10 w-10 animate-spin rounded-full border-4 border-amber-200 border-t-amber-700" />
@@ -71,12 +71,12 @@ function App() {
     );
   }
 
-  if (site.error) {
+  if (error) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-stone-50 px-4 text-center">
         <div>
           <p className="text-lg font-semibold text-stone-800">Không tải được trang</p>
-          <p className="mt-2 text-sm text-stone-500">{site.error}</p>
+          <p className="mt-2 text-sm text-stone-500">{error}</p>
           <button
             onClick={() => window.location.reload()}
             className="mt-4 rounded-full bg-amber-700 px-6 py-2 text-sm font-semibold text-white"
@@ -90,10 +90,10 @@ function App() {
 
   return (
     <Home
-      products={site.data.products}
-      banners={site.data.banners}
-      reviews={site.data.reviews}
-      contact={site.data.contact}
+      products={data.products}
+      banners={data.banners}
+      reviews={data.reviews}
+      contact={data.contact}
     />
   );
 }
