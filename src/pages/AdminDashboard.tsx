@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { LogOut, Package, Image as ImageIcon, Phone, MessageSquare, ExternalLink } from 'lucide-react';
-import type { Banner, ContactInfo, Product, Review } from '@/lib/supabase';
+import type { Banner, ContactPerson, Product, Review } from '@/lib/supabase';
 import ProductEditor from './admin/ProductEditor';
 import BannerEditor from './admin/BannerEditor';
 import ContactEditor from './admin/ContactEditor';
@@ -10,7 +10,7 @@ interface Props {
   products: Product[];
   banners: Banner[];
   reviews: Review[];
-  contact: ContactInfo;
+  contacts: ContactPerson[];
   onChange: () => void;
 }
 
@@ -23,7 +23,7 @@ const tabs: { key: Tab; label: string; icon: typeof Package }[] = [
   { key: 'reviews', label: 'Đánh giá', icon: MessageSquare },
 ];
 
-export default function AdminDashboard({ products, banners, reviews, contact, onChange }: Props) {
+export default function AdminDashboard({ products, banners, reviews, contacts, onChange }: Props) {
   const [tab, setTab] = useState<Tab>('products');
 
   const logout = () => {
@@ -74,7 +74,7 @@ export default function AdminDashboard({ products, banners, reviews, contact, on
       <main className="mx-auto max-w-6xl px-4 py-8">
         {tab === 'products' && <ProductEditor products={products} onChange={onChange} />}
         {tab === 'banners' && <BannerEditor banners={banners} onChange={onChange} />}
-        {tab === 'contact' && <ContactEditor contact={contact} onChange={onChange} />}
+        {tab === 'contact' && <ContactEditor contacts={contacts} onChange={onChange} />}
         {tab === 'reviews' && <ReviewEditor reviews={reviews} onChange={onChange} />}
       </main>
     </div>

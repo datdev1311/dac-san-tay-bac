@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { supabase, fetchSiteData, type Banner, type ContactInfo, type Product, type Review } from '@/lib/supabase';
+import { supabase, fetchSiteData, type Banner, type ContactPerson, type Product, type Review } from '@/lib/supabase';
 import Home from '@/pages/Home';
 import AdminLogin from '@/pages/AdminLogin';
 import AdminDashboard from '@/pages/AdminDashboard';
@@ -9,10 +9,8 @@ function useSiteData() {
     products: Product[];
     banners: Banner[];
     reviews: Review[];
-    contact: ContactInfo;
-  }>({ products: [], banners: [], reviews: [], contact: {
-    name: '', phone: '', zalo_url: '', facebook_url: '', avatar_url: '',
-  } });
+    contacts: ContactPerson[];
+  }>({ products: [], banners: [], reviews: [], contacts: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -57,7 +55,7 @@ function App() {
         products={data.products}
         banners={data.banners}
         reviews={data.reviews}
-        contact={data.contact}
+        contacts={data.contacts}
         onChange={reload}
       />
     );
@@ -93,7 +91,7 @@ function App() {
       products={data.products}
       banners={data.banners}
       reviews={data.reviews}
-      contact={data.contact}
+      contacts={data.contacts}
     />
   );
 }

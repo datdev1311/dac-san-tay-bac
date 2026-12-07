@@ -13,6 +13,8 @@ export interface Product {
   stock: number;
   is_hot: boolean;
   sort_order: number;
+  gift_condition: string;
+  gift_product: string;
 }
 
 export interface Banner {
@@ -33,37 +35,40 @@ export interface Review {
   sort_order: number;
 }
 
-export interface ContactInfo {
+export interface ContactPerson {
+  id: string;
   name: string;
   phone: string;
   zalo_url: string;
   facebook_url: string;
   avatar_url: string;
+  sort_order: number;
 }
 
-export const EMPTY_CONTACT: ContactInfo = {
+export const EMPTY_CONTACT: Omit<ContactPerson, 'id'> = {
   name: '',
   phone: '',
   zalo_url: '',
   facebook_url: '',
   avatar_url: '',
+  sort_order: 0,
 };
 
 export async function fetchSiteData() {
-  const [products, banners, reviews, settings] = await Promise.all([
+  const [products, banners, reviews, contacts] = await Promise.all([
     supabase.from('products').select('*').order('sort_order').order('created_at'),
     supabase.from('banners').select('*').order('sort_order').order('created_at'),
     supabase.from('reviews').select('*').order('sort_order').order('created_at'),
-    supabase.from('settings').select('data').eq('id', 1).maybeSingle(),
+    supabase.from('contacts').select('*').order('sort_order').order('created_at'),
   ]);
 
-  const error = products.error || banners.error || reviews.error || settings.error;
+  const error = products.error || banners.error || reviews.error || contacts.error;
   if (error) throw new Error(error.message);
 
   return {
     products: (products.data || []) as Product[],
     banners: (banners.data || []) as Banner[],
     reviews: (reviews.data || []) as Review[],
-    contact: { ...EMPTY_CONTACT, ...((settings.data?.data as ContactInfo) || {}) },
+    contacts: (contacts.data || []) as ContactPerson[],
   };
 }

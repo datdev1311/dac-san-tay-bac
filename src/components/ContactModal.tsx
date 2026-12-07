@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import { X, Phone, MessageCircle, Facebook } from 'lucide-react';
-import type { ContactInfo } from '@/lib/supabase';
+import type { ContactPerson } from '@/lib/supabase';
 
 interface Props {
-  contact: ContactInfo;
+  contacts: ContactPerson[];
   productName?: string;
   onClose: () => void;
 }
 
-export default function ContactModal({ contact, productName, onClose }: Props) {
+export default function ContactModal({ contacts, productName, onClose }: Props) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -34,86 +34,81 @@ export default function ContactModal({ contact, productName, onClose }: Props) {
     >
       <div className="absolute inset-0 bg-stone-950/70 backdrop-blur-sm" onClick={close} />
       <div
-        className={`relative w-full max-w-md rounded-2xl bg-white shadow-2xl transition-all duration-200 ${
+        className={`relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white shadow-2xl transition-all duration-200 ${
           visible ? 'translate-y-0 scale-100' : 'translate-y-4 scale-95'
         }`}
       >
         <button
           onClick={close}
-          className="absolute right-4 top-4 rounded-full p-1.5 text-stone-400 transition hover:bg-stone-100 hover:text-stone-700"
+          className="absolute right-4 top-4 z-10 rounded-full p-1.5 text-stone-400 transition hover:bg-white/20 hover:text-white"
           aria-label="Đóng"
         >
           <X className="h-5 w-5" />
         </button>
 
         <div className="rounded-t-2xl bg-gradient-to-r from-amber-700 to-amber-600 px-6 py-5 text-center">
-          {contact.avatar_url ? (
-            <img
-              src={contact.avatar_url}
-              alt={contact.name}
-              className="mx-auto mb-3 h-16 w-16 rounded-full border-2 border-white/60 object-cover"
-            />
-          ) : (
-            <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-white/20 text-2xl font-bold text-white">
-              {contact.name ? contact.name.charAt(0) : 'DH'}
-            </div>
-          )}
           <h3 className="text-lg font-bold text-white">
             {productName ? `Liên hệ đặt: ${productName}` : 'Thông tin liên hệ'}
           </h3>
           <p className="mt-1 text-sm text-amber-100">
-            {contact.name || 'Đặc Sản Tây Bắc'} — gọi hoặc nhắn tin để được tư vấn
+            Chọn người tư vấn phù hợp để được hỗ trợ nhanh nhất
           </p>
         </div>
 
-        <div className="space-y-3 px-6 py-6">
-          {contact.phone && (
-            <a
-              href={`tel:${contact.phone}`}
-              className="flex items-center gap-4 rounded-xl border border-stone-200 px-4 py-3 transition hover:border-amber-500 hover:bg-amber-50"
-            >
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 text-green-700">
-                <Phone className="h-5 w-5" />
-              </span>
-              <span>
-                <span className="block text-xs text-stone-500">Hotline</span>
-                <span className="font-semibold text-stone-800">{contact.phone}</span>
-              </span>
-            </a>
-          )}
-          {contact.zalo_url && (
-            <a
-              href={contact.zalo_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-4 rounded-xl border border-stone-200 px-4 py-3 transition hover:border-amber-500 hover:bg-amber-50"
-            >
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-100 text-sky-600">
-                <MessageCircle className="h-5 w-5" />
-              </span>
-              <span>
-                <span className="block text-xs text-stone-500">Nhắn Zalo</span>
-                <span className="font-semibold text-stone-800">Chat qua Zalo</span>
-              </span>
-            </a>
-          )}
-          {contact.facebook_url && (
-            <a
-              href={contact.facebook_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-4 rounded-xl border border-stone-200 px-4 py-3 transition hover:border-amber-500 hover:bg-amber-50"
-            >
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-blue-600">
-                <Facebook className="h-5 w-5" />
-              </span>
-              <span>
-                <span className="block text-xs text-stone-500">Facebook</span>
-                <span className="font-semibold text-stone-800">Nhắn tin Facebook</span>
-              </span>
-            </a>
-          )}
-          {!contact.phone && !contact.zalo_url && !contact.facebook_url && (
+        <div className="space-y-4 px-5 py-5">
+          {contacts.map((contact) => (
+            <div key={contact.id} className="rounded-xl border border-stone-200 p-4">
+              <div className="flex items-center gap-3">
+                {contact.avatar_url ? (
+                  <img
+                    src={contact.avatar_url}
+                    alt={contact.name}
+                    className="h-12 w-12 rounded-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-lg font-bold text-amber-700">
+                    {contact.name ? contact.name.charAt(0) : 'LH'}
+                  </div>
+                )}
+                <div>
+                  <p className="font-semibold text-stone-900">{contact.name || 'Người tư vấn'}</p>
+                  <p className="text-xs text-stone-500">Tư vấn đặt hàng</p>
+                </div>
+              </div>
+
+              <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                {contact.phone && (
+                  <a
+                    href={`tel:${contact.phone}`}
+                    className="flex items-center justify-center gap-1.5 rounded-lg bg-green-50 px-3 py-2 text-sm font-semibold text-green-700 transition hover:bg-green-100"
+                  >
+                    <Phone className="h-4 w-4" /> Gọi điện
+                  </a>
+                )}
+                {contact.zalo_url && (
+                  <a
+                    href={contact.zalo_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-1.5 rounded-lg bg-sky-50 px-3 py-2 text-sm font-semibold text-sky-700 transition hover:bg-sky-100"
+                  >
+                    <MessageCircle className="h-4 w-4" /> Zalo
+                  </a>
+                )}
+                {contact.facebook_url && (
+                  <a
+                    href={contact.facebook_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-1.5 rounded-lg bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-700 transition hover:bg-blue-100"
+                  >
+                    <Facebook className="h-4 w-4" /> Facebook
+                  </a>
+                )}
+              </div>
+            </div>
+          ))}
+          {contacts.length === 0 && (
             <p className="py-4 text-center text-sm text-stone-500">
               Chưa có thông tin liên hệ. Vui lòng quay lại sau.
             </p>

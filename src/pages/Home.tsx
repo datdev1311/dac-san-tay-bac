@@ -1,20 +1,19 @@
 import { useEffect, useState } from 'react';
 import {
   Phone,
-  MessageCircle,
-  Facebook,
   Flame,
   Package,
   Leaf,
   Truck,
   ShieldCheck,
   HandHeart,
+  Gift,
   ChevronLeft,
   ChevronRight,
   Menu,
   X,
 } from 'lucide-react';
-import type { Banner, ContactInfo, Product, Review } from '@/lib/supabase';
+import type { Banner, ContactPerson, Product, Review } from '@/lib/supabase';
 import ContactModal from '@/components/ContactModal';
 import Stars from '@/components/Stars';
 
@@ -22,7 +21,7 @@ interface Props {
   products: Product[];
   banners: Banner[];
   reviews: Review[];
-  contact: ContactInfo;
+  contacts: ContactPerson[];
 }
 
 function useSlideshow(length: number) {
@@ -35,7 +34,7 @@ function useSlideshow(length: number) {
   return [index, setIndex] as const;
 }
 
-export default function Home({ products, banners, reviews, contact }: Props) {
+export default function Home({ products, banners, reviews, contacts }: Props) {
   const [modalProduct, setModalProduct] = useState<Product | null>(null);
   const [showContact, setShowContact] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -244,6 +243,15 @@ export default function Home({ products, banners, reviews, contact }: Props) {
                 <div className="flex flex-1 flex-col p-4">
                   <h3 className="font-semibold leading-snug text-stone-900">{p.name}</h3>
                   <p className="mt-1 line-clamp-2 flex-1 text-sm text-stone-500">{p.description}</p>
+                  {(p.gift_condition || p.gift_product) && (
+                    <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-900">
+                      <p className="flex items-center gap-1.5 font-bold text-amber-800">
+                        <Gift className="h-3.5 w-3.5" /> Quà tặng kèm
+                      </p>
+                      {p.gift_condition && <p className="mt-1"><span className="font-semibold">Điều kiện:</span> {p.gift_condition}</p>}
+                      {p.gift_product && <p className="mt-1"><span className="font-semibold">Được tặng:</span> {p.gift_product}</p>}
+                    </div>
+                  )}
                   <button
                     onClick={() => openContact(p)}
                     className="mt-4 w-full rounded-full bg-amber-700 py-2.5 text-sm font-semibold text-white transition hover:bg-amber-800"
@@ -337,29 +345,22 @@ export default function Home({ products, banners, reviews, contact }: Props) {
           </div>
           <div>
             <h3 className="font-semibold text-white">Liên hệ</h3>
-            <ul className="mt-3 space-y-2 text-sm">
-              {contact.phone && (
-                <li>
-                  <a href={`tel:${contact.phone}`} className="flex items-center gap-2 transition hover:text-amber-400">
-                    <Phone className="h-4 w-4" /> {contact.phone}
-                  </a>
+            <ul className="mt-3 space-y-3 text-sm">
+              {contacts.map((contact) => (
+                <li key={contact.id} className="border-b border-stone-800 pb-3 last:border-0">
+                  <p className="font-semibold text-white">{contact.name || 'Người tư vấn'}</p>
+                  {contact.phone && (
+                    <a href={`tel:${contact.phone}`} className="mt-1 flex items-center gap-2 transition hover:text-amber-400">
+                      <Phone className="h-4 w-4" /> {contact.phone}
+                    </a>
+                  )}
+                  <div className="mt-1 flex gap-3">
+                    {contact.zalo_url && <a href={contact.zalo_url} target="_blank" rel="noopener noreferrer" className="transition hover:text-amber-400">Zalo</a>}
+                    {contact.facebook_url && <a href={contact.facebook_url} target="_blank" rel="noopener noreferrer" className="transition hover:text-amber-400">Facebook</a>}
+                  </div>
                 </li>
-              )}
-              {contact.zalo_url && (
-                <li>
-                  <a href={contact.zalo_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 transition hover:text-amber-400">
-                    <MessageCircle className="h-4 w-4" /> Zalo
-                  </a>
-                </li>
-              )}
-              {contact.facebook_url && (
-                <li>
-                  <a href={contact.facebook_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 transition hover:text-amber-400">
-                    <Facebook className="h-4 w-4" /> Facebook
-                  </a>
-                </li>
-              )}
-              {!contact.phone && !contact.zalo_url && !contact.facebook_url && (
+              ))}
+              {contacts.length === 0 && (
                 <li className="text-stone-500">Nhấn nút “Liên hệ” để xem thông tin.</li>
               )}
             </ul>
@@ -390,7 +391,7 @@ export default function Home({ products, banners, reviews, contact }: Props) {
 
       {showContact && (
         <ContactModal
-          contact={contact}
+          contacts={contacts}
           productName={modalProduct?.name}
           onClose={() => setShowContact(false)}
         />

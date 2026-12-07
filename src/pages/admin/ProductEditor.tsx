@@ -13,6 +13,8 @@ const blank: Omit<Product, 'id'> = {
   stock: 0,
   is_hot: false,
   sort_order: 0,
+  gift_condition: '',
+  gift_product: '',
 };
 
 const inputCls =
@@ -21,17 +23,20 @@ const inputCls =
 export default function ProductEditor({ products, onChange }: Props) {
   const [editing, setEditing] = useState<Product | null>(null);
   const [draft, setDraft] = useState<Omit<Product, 'id'>>(blank);
+  const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
   const startNew = () => {
     setEditing(null);
     setDraft(blank);
+    setShowForm(true);
   };
 
   const startEdit = (p: Product) => {
     setEditing(p);
     setDraft({ ...p });
+    setShowForm(true);
   };
 
   const save = async () => {
@@ -51,6 +56,7 @@ export default function ProductEditor({ products, onChange }: Props) {
     }
     setEditing(null);
     setDraft(blank);
+    setShowForm(false);
     onChange();
   };
 
@@ -76,7 +82,7 @@ export default function ProductEditor({ products, onChange }: Props) {
         </button>
       </div>
 
-      {(draft.name !== '' || editing) && (
+      {showForm && (
         <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-5">
           <h3 className="mb-4 font-semibold text-stone-900">
             {editing ? `Sửa: ${editing.name}` : 'Thêm sản phẩm mới'}
@@ -129,6 +135,24 @@ export default function ProductEditor({ products, onChange }: Props) {
                 onChange={(e) => setDraft({ ...draft, sort_order: Number(e.target.value) })}
               />
             </label>
+            <label className="text-sm font-medium text-stone-700 md:col-span-2">
+              Điều kiện nhận quà
+              <input
+                className={`mt-1 ${inputCls}`}
+                value={draft.gift_condition}
+                onChange={(e) => setDraft({ ...draft, gift_condition: e.target.value })}
+                placeholder="VD: Mua từ 1kg"
+              />
+            </label>
+            <label className="text-sm font-medium text-stone-700 md:col-span-2">
+              Sản phẩm / quà tặng được nhận
+              <input
+                className={`mt-1 ${inputCls}`}
+                value={draft.gift_product}
+                onChange={(e) => setDraft({ ...draft, gift_product: e.target.value })}
+                placeholder="VD: Tặng túi đựng hút chân không"
+              />
+            </label>
             <label className="flex items-center gap-2 text-sm font-medium text-stone-700">
               <input
                 type="checkbox"
@@ -149,7 +173,7 @@ export default function ProductEditor({ products, onChange }: Props) {
               {saving ? 'Đang lưu...' : 'Lưu'}
             </button>
             <button
-              onClick={() => { setEditing(null); setDraft(blank); setError(''); }}
+              onClick={() => { setEditing(null); setDraft(blank); setShowForm(false); setError(''); }}
               className="rounded-full border border-stone-300 px-6 py-2 text-sm font-semibold text-stone-600 transition hover:bg-stone-100"
             >
               Hủy
@@ -173,6 +197,7 @@ export default function ProductEditor({ products, onChange }: Props) {
                 </p>
                 <p className="truncate text-xs text-stone-500">{p.description || '—'}</p>
                 <p className="mt-1 text-xs text-stone-500">Còn {p.stock} · Thứ tự {p.sort_order}</p>
+                {p.gift_product && <p className="mt-1 truncate text-xs font-medium text-amber-700">Quà: {p.gift_product}</p>}
               </div>
             </div>
             <div className="mt-3 flex gap-2">
