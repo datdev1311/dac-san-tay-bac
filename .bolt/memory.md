@@ -4,6 +4,7 @@
 
 - Vietnamese e-commerce showcase site inspired by dacsantaybac.vn (Northwest specialty foods), but **prices are never shown** — each product uses a "Liên hệ đặt hàng" button that opens a popup with contact info.
 - Public storefront + a configuration-only admin panel at `/admin` for managing all homepage content.
+- Deployed at `https://tay-bac-specialties-cayv.bolt.host`.
 
 ## Brand personality & voice
 
@@ -17,13 +18,14 @@
 
 ## Decisions, constraints & rationale
 
-- Backend: Supabase (products, banners, contact_info, reviews tables); admin edits persist there and storefront reflects changes immediately.
+- Backend: Supabase. Schema mirrors the existing live database — 5 tables: `products` (name, description, image, quantity, hot flag, sort order, gift-condition flag, is-a-gift flag), `banners` (image/video, title, description, sort), `settings` (legacy config), `reviews` (name, image, comment, stars, sort), `contacts` (multiple contacts: phone, Zalo, Facebook, avatar, sort). Applied migrations: `20261207032614_create_site_config_tables.sql`, `20261207063727_add_contacts_and_product_gifts.sql`.
+- `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` exist in env but have no real values; must be supplied by user (cannot be guessed).
 - Admin auth is simple client-side login (user `datnh`, pass `datdeptrai`) — intentionally not high security; acceptable as content-hiding only.
-- Seeded sample data: 4 products, 2 banners, 3 reviews, placeholder contact info.
 - No price field anywhere per user requirement.
 
 ## Open questions & assumptions
 
+- Real Supabase URL/anon key pending from user; env placeholders currently empty.
 - Real contact details (phone, Zalo, Facebook) not yet provided — placeholders seeded.
-- Zalo/Facebook links assumed to be external URLs; review star rating configurable 1–5 though UI shows 5 stars in reference.
-- Consider whether stock count should auto-decrement or stay manually managed in admin (currently manual).
+- Product gift fields (`is-gift`/gift-condition) recently added via migration — how they surface on the storefront UI still to be confirmed.
+- Stock count: currently manually managed in admin; whether it should auto-decrement is undecided.
